@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2402a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="一小时">
+<title>每天动手一小时</title>
+<style>
+:root{
+  --red:#e2402a; --red-d:#c2321e; --yellow:#f2c230; --navy:#15356b; --navy-d:#0e254d;
+  --cream:#f2ece0; --cream2:#f8f4ec; --paper:#fffdf8; --ink:#1a1a1a; --muted:#7a7266;
+  --line:#e6dcc8; --green:#2f8f5b;
+  --shadow:0 1px 2px rgba(21,53,107,.05),0 6px 18px rgba(21,53,107,.07);
+  --kai:"Kaiti SC","STKaiti","KaiTi","楷体","LXGW WenKai","Noto Serif CJK SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto}
+
+.hero{position:relative;background:var(--red);color:#fff;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 20px 70px}
+.hero .bg{position:absolute;right:100px;top:-16px;font-weight:900;font-size:124px;line-height:1;letter-spacing:-.04em;color:rgba(246,240,227,.13);pointer-events:none}
+.hero .circle{position:absolute;right:18px;top:calc(16px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;background:var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#151515}
+.hero .circle b{font-weight:900;font-size:28px;line-height:1;letter-spacing:-.02em}
+.hero .circle small{font-size:11px;font-weight:700;margin-top:3px}
+.hero .eyebrow{font-size:11px;letter-spacing:.28em;font-weight:700;color:rgba(246,240,227,.9)}
+.hero h1{margin:6px 0 2px;font-family:var(--kai);font-weight:700;font-size:34px;letter-spacing:.08em;color:#f6f0e3}
+.hero .date{font-size:14px;color:rgba(246,240,227,.92)}
+
+.card{background:var(--paper);border-radius:20px;box-shadow:var(--shadow)}
+.timer{margin:-52px 16px 0;position:relative;z-index:2;padding:18px 18px 16px;text-align:center}
+.tlabel{font-size:13px;color:var(--muted)}
+.clock{font-weight:900;font-size:60px;line-height:1.05;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.clock.done{color:var(--green)}
+.tstate{font-size:13px;color:var(--muted);min-height:20px}
+.tbar{height:8px;background:#ece3d2;border-radius:99px;margin:10px 0 14px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),#2a55a0);border-radius:99px;transition:width .4s}
+.tbar i.full{background:var(--green)}
+.tbtns{display:flex;gap:10px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 14px;border-radius:14px;font-weight:800;font-size:16px;background:var(--navy);color:#fff;box-shadow:0 3px 0 var(--navy-d);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.red{background:var(--red);box-shadow:0 3px 0 var(--red-d)}
+.btn.ghost{background:var(--cream2);color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
+.btn.ok{background:#e3f1e8;color:var(--green);box-shadow:none}
+.btn.yellow{background:var(--yellow);color:#3a2c00;box-shadow:0 3px 0 #d3a51c}
+.btn.sm{height:40px;font-size:14px;border-radius:12px}
+.manual{margin-top:10px}
+.manual .btn{width:100%}
+
+main{padding:0 16px}
+.sec{margin-top:22px}
+.sec h2{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:18px;font-weight:800;color:var(--navy)}
+.sec h2 .cnt{font-size:12px;font-weight:700;background:var(--navy);color:#fff;border-radius:99px;padding:1px 8px}
+.sec h2 .right{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:14px 12px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:11px;background:#efe7d8;color:#8d8374;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.cell.done{background:var(--navy);color:var(--yellow)}
+.cell.today{box-shadow:0 0 0 2.5px var(--red) inset;color:var(--red)}
+.cell.done.today{box-shadow:0 0 0 2.5px var(--red)}
+.cell.sel{outline:2.5px solid var(--yellow);outline-offset:1px}
+.cell.future{opacity:.55}
+.cell .nt{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.cell.done .nt{background:var(--yellow)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:0 14px 12px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .dot{border-radius:50%;width:6px;height:6px;background:var(--red)}
+.roundbar{display:flex;gap:10px;padding:0 12px 14px}
+.roundbar .btn{flex:1}
+
+.detail{padding:14px 16px 16px}
+.detail .dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.detail .dh b{color:var(--navy);font-size:16px}
+.detail .dh span{font-size:13px;color:var(--muted)}
+textarea{width:100%;min-height:64px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;background:var(--cream2);padding:9px 11px;font-size:15px;line-height:1.45;outline:none}
+textarea:focus{border-color:var(--navy)}
+.drow{display:flex;gap:10px;margin-top:10px}
+
+.hist{padding:4px 14px}
+.hist .h{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px dashed var(--line);font-size:14px}
+.hist .h:first-child{border-top:0}
+.hist .h b{color:var(--navy);white-space:nowrap;flex:none}
+.hist .h span{color:#4d463c;text-align:right}
+.hist .empty{padding:14px 0;text-align:center;color:var(--muted);font-size:14px}
+
+.backup{display:flex;gap:10px;padding:14px}
+.foot{margin:16px 4px 0;font-size:12.5px;color:var(--muted);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;opacity:0;transition:all .25s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="bg">60</div>
+    <div class="circle"><b id="hDone">0</b><small>本轮完成</small></div>
+    <div class="eyebrow">三十天 · 每天一小时</div>
+    <h1>动手一小时</h1>
+    <div class="date" id="hDate"></div>
+  </header>
+
+  <section class="card timer">
+    <div class="tlabel" id="tLabel">今日计时</div>
+    <div class="clock" id="clock">60:00</div>
+    <div class="tstate" id="tState">还没开始</div>
+    <div class="tbar"><i id="tBar"></i></div>
+    <div class="tbtns">
+      <button class="btn red" id="btnStart">开始计时</button>
+      <button class="btn ghost" id="btnReset" hidden>清零</button>
+    </div>
+    <div class="manual"><button class="btn ghost" id="btnManual">今天已完成一小时</button></div>
+  </section>
+
+  <main>
+    <section class="sec">
+      <h2>三十天进度 <span class="cnt" id="rCnt">第 1 轮</span><span class="right" id="rRange"></span></h2>
+      <div class="card">
+        <div class="grid" id="grid"></div>
+        <div class="legend"><span><i style="background:var(--navy)"></i>已完成</span><span><i style="background:#efe7d8;box-shadow:0 0 0 2px var(--red) inset"></i>今天</span><span><i class="dot"></i>有记录</span></div>
+        <div class="roundbar" id="roundBar" hidden><button class="btn yellow sm" id="btnNewRound">开始新一轮</button></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>每日记录</h2>
+      <div class="card detail">
+        <div class="dh"><b id="dTitle"></b><span id="dInfo"></span></div>
+        <textarea id="note" maxlength="200" placeholder="这天动手做了什么（可不填）"></textarea>
+        <div class="drow">
+          <button class="btn sm" id="btnSaveNote">保存记录</button>
+          <button class="btn ghost sm" id="btnToggleDay">标记为完成</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>往轮记录</h2>
+      <div class="card hist" id="hist"></div>
+    </section>
+
+    <section class="sec">
+      <h2>备份</h2>
+      <div class="card backup">
+        <button class="btn ghost sm" id="btnExport">导出备份</button>
+        <button class="btn ghost sm" id="btnImport">导入备份</button>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      </div>
+    </section>
+    <p class="foot">所有数据只存在这台设备的浏览器里，换设备或清理浏览器前请先导出备份。</p>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='hour_checkin_v1', GOAL=3600;
+var $=function(id){return document.getElementById(id);};
+
+function pad(n){return (n<10?'0':'')+n;}
+function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parse(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(k,n){var d=parse(k);d.setDate(d.getDate()+n);return dkey(d);}
+function diffDays(a,b){return Math.round((parse(b)-parse(a))/86400000);}
+function today(){return dkey(new Date());}
+function fmtDate(k){var d=parse(k);return (d.getMonth()+1)+'月'+d.getDate()+'日';}
+var WK=['日','一','二','三','四','五','六'];
+
+function fresh(){return {v:1,rounds:[{start:today()}],days:{},timer:{date:today(),acc:0,start:null}};}
+function valid(s){return s&&typeof s==='object'&&Array.isArray(s.rounds)&&s.rounds.length&&s.days&&typeof s.days==='object'&&s.timer&&typeof s.timer==='object';}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(valid(s))return s;}catch(e){}
+  return fresh();
+}
+var S=load();
+var sel=today();
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('保存失败，存储空间可能已满');}}
+function day(k){return S.days[k]||(S.days[k]={done:false,note:'',secs:0,manual:false});}
+function curRound(){return S.rounds[S.rounds.length-1];}
+
+// timer helpers: elapsed seconds for the timer's date
+function elapsed(now){
+  var t=S.timer, e=t.acc||0;
+  if(t.start) e+=Math.max(0,(now-t.start)/1000);
+  return e;
+}
+function settle(){
+  // roll timer over to a new day, and finish the hour when reached
+  var now=Date.now(), t=S.timer, td=today();
+  if(t.date!==td){
+    var e=elapsed(now);
+    if(e>0){var od=day(t.date);od.secs=Math.max(od.secs||0,Math.round(e));if(e>=GOAL)od.done=true;}
+    S.timer=t={date:td,acc:0,start:null};
+    save();
+  }
+  if(t.start && elapsed(now)>=GOAL){
+    t.acc=Math.round(elapsed(now));t.start=null;
+    var d=day(td);d.secs=Math.max(d.secs||0,t.acc);d.done=true;
+    save();toast('一小时到了，今天已打卡');
+  }
+}
+
+function fmtClock(sec){sec=Math.max(0,Math.ceil(sec));return pad(Math.floor(sec/60))+':'+pad(sec%60);}
+function fmtMin(sec){var m=Math.floor(sec/60);return m+' 分钟';}
+
+function renderTimer(){
+  var now=Date.now(), e=elapsed(now), d=S.days[today()]||{};
+  var left=GOAL-e, doneToday=!!d.done;
+  $('clock').textContent=left>0?fmtClock(left):'00:00';
+  $('clock').classList.toggle('done',doneToday);
+  var pct=Math.min(100,e/GOAL*100);
+  $('tBar').style.width=pct+'%';$('tBar').classList.toggle('full',e>=GOAL);
+  var st;
+  if(doneToday) st=e>=GOAL?'计时满一小时，今天已完成':(d.manual?'今天已手动打卡':'今天已完成');
+  else if(S.timer.start) st='计时中 · 已做 '+fmtMin(e);
+  else if(e>0) st='已暂停 · 已做 '+fmtMin(e);
+  else st='还没开始';
+  $('tState').textContent=st;
+  var b=$('btnStart');
+  if(S.timer.start){b.textContent='暂停';b.className='btn yellow';}
+  else if(e>=GOAL){b.textContent='今天已完成';b.className='btn ok';}
+  else{b.textContent=e>0?'继续计时':'开始计时';b.className='btn red';}
+  $('btnReset').hidden=!(e>0&&!S.timer.start);
+  var m=$('btnManual');
+  if(doneToday){m.textContent='取消今天的打卡';m.className='btn ok';}
+  else{m.textContent='今天已完成一小时';m.className='btn ghost';}
+}
+
+function roundDone(r){
+  var n=0;for(var i=0;i<30;i++){var d=S.days[addDays(r.start,i)];if(d&&d.done)n++;}
+  return n;
+}
+
+function renderGrid(){
+  var r=curRound(), td=today(), g=$('grid');g.innerHTML='';
+  var idx=S.rounds.length;
+  $('rCnt').textContent='第 '+idx+' 轮';
+  $('rRange').textContent=fmtDate(r.start)+' 至 '+fmtDate(addDays(r.start,29));
+  var dn=roundDone(r);$('hDone').textContent=dn;
+  for(var i=0;i<30;i++){
+    var k=addDays(r.start,i), d=S.days[k]||{};
+    var c=document.createElement('button');
+    c.className='cell'+(d.done?' done':'')+(k===td?' today':'')+(k===sel?' sel':'')+(k>td?' future':'');
+    c.textContent=i+1;c.dataset.k=k;
+    c.setAttribute('aria-label','第 '+(i+1)+' 天 '+fmtDate(k)+(d.done?' 已完成':''));
+    if(d.note){var s=document.createElement('span');s.className='nt';c.appendChild(s);}
+    g.appendChild(c);
+  }
+  var over=diffDays(r.start,td)>=30;
+  $('roundBar').hidden=!over;
+  if(!over && dn>=30) $('roundBar').hidden=false;
+}
+
+function roundOf(k){
+  // index of round containing k, -1 if none
+  for(var i=S.rounds.length-1;i>=0;i--){var a=diffDays(S.rounds[i].start,k);if(a>=0&&a<30)return i;}
+  return -1;
+}
+
+function renderDetail(){
+  var d=S.days[sel]||{}, ri=roundOf(sel), td=today();
+  var title=fmtDate(sel)+' 周'+WK[parse(sel).getDay()];
+  if(ri>=0) title='第 '+(diffDays(S.rounds[ri].start,sel)+1)+' 天 · '+title;
+  if(sel===td) title+='（今天）';
+  $('dTitle').textContent=title;
+  var info=[];
+  if(d.done) info.push('已完成');
+  if(d.secs) info.push('计时 '+fmtMin(d.secs));
+  $('dInfo').textContent=info.join(' · ');
+  if(document.activeElement!==$('note')) $('note').value=d.note||'';
+  var t=$('btnToggleDay');
+  if(sel>td){t.hidden=true;}
+  else{t.hidden=false;t.textContent=d.done?'取消这天的完成':'标记为完成';}
+}
+
+function renderHist(){
+  var h=$('hist');h.innerHTML='';
+  if(S.rounds.length<2){h.innerHTML='<div class="empty">还没有往轮记录。开始新一轮后，之前的轮次会保留在这里。</div>';return;}
+  for(var i=S.rounds.length-2;i>=0;i--){
+    var r=S.rounds[i], row=document.createElement('div');row.className='h';
+    var notes=0;for(var j=0;j<30;j++){var d=S.days[addDays(r.start,j)];if(d&&d.note)notes++;}
+    row.innerHTML='<b>第 '+(i+1)+' 轮</b><span>'+fmtDate(r.start)+' 至 '+fmtDate(addDays(r.start,29))+' · 完成 '+roundDone(r)+'/30'+'</span>';
+    h.appendChild(row);
+  }
+}
+
+function renderAll(){
+  settle();
+  var d=new Date();
+  $('hDate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 周'+WK[d.getDay()];
+  renderTimer();renderGrid();renderDetail();renderHist();
+}
+
+var toastT;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2200);}
+
+// events
+$('btnStart').onclick=function(){
+  settle();
+  var t=S.timer, now=Date.now();
+  if(elapsed(now)>=GOAL) return;
+  if(t.start){t.acc=Math.round(elapsed(now));t.start=null;day(t.date).secs=Math.max(day(t.date).secs||0,t.acc);}
+  else t.start=now;
+  save();renderAll();
+};
+$('btnReset').onclick=function(){
+  if(!confirm('清零今天的计时？已打卡的状态不会改变。'))return;
+  S.timer.acc=0;S.timer.start=null;save();renderAll();
+};
+$('btnManual').onclick=function(){
+  settle();
+  var d=day(today());
+  if(d.done){ if(!confirm('取消今天的打卡？'))return; d.done=false; d.manual=false; }
+  else { d.done=true; d.manual=true; }
+  save();renderAll();
+};
+$('grid').onclick=function(e){
+  var c=e.target.closest('.cell');if(!c)return;
+  sel=c.dataset.k;$('note').blur();renderGrid();renderDetail();
+  if(sel>today()) toast('这一天还没到');
+};
+$('btnSaveNote').onclick=function(){
+  var v=$('note').value.trim();
+  if(!v && !S.days[sel]) {toast('没有内容');return;}
+  day(sel).note=v;save();$('note').blur();renderGrid();renderDetail();toast(v?'记录已保存':'记录已清空');
+};
+$('btnToggleDay').onclick=function(){
+  var d=day(sel);
+  if(d.done){ if(!confirm('取消 '+fmtDate(sel)+' 的完成标记？'))return; d.done=false; d.manual=false; }
+  else { d.done=true; d.manual=true; }
+  save();renderAll();
+};
+$('btnNewRound').onclick=function(){
+  var td=today(), r=curRound();
+  if(r.start===td){toast('这一轮今天刚开始');return;}
+  if(!confirm('开始第 '+(S.rounds.length+1)+' 轮？之前的记录会完整保留。'))return;
+  S.rounds.push({start:td});sel=td;save();renderAll();toast('新一轮已开始');
+};
+
+$('btnExport').onclick=function(){
+  save();
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='动手一小时备份-'+today()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  toast('已导出备份');
+};
+$('btnImport').onclick=function(){$('fileImport').click();};
+$('fileImport').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var s=JSON.parse(rd.result);
+      if(!valid(s)) throw new Error('格式不对');
+      if(!confirm('导入会替换当前所有记录，确定导入？'))return;
+      S=s;if(!S.timer.date)S.timer={date:today(),acc:0,start:null};
+      sel=today();save();renderAll();toast('导入成功');
+    }catch(err){alert('导入失败：这不是有效的备份文件');}
+  };
+  rd.readAsText(f);e.target.value='';
+};
+
+document.addEventListener('visibilitychange',function(){if(!document.hidden){sel = sel>today()?today():sel; renderAll();}});
+window.addEventListener('pageshow',renderAll);
+setInterval(function(){var was=!!(S.days[today()]||{}).done, dt=S.timer.date;settle();if(dt!==S.timer.date||was!==!!(S.days[today()]||{}).done)renderAll();else renderTimer();},1000);
+
+renderAll();
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+})();
+</script>
+</body>
+</html>
